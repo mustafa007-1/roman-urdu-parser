@@ -1,5 +1,7 @@
 # Roman Urdu Parser
 
+[![Tests](https://github.com/mustafa007-1/roman-urdu-parser/actions/workflows/test.yml/badge.svg)](https://github.com/mustafa007-1/roman-urdu-parser/actions/workflows/test.yml)
+
 A small Kotlin library that finds **dates, times and amounts of money** in Roman Urdu and English text. It works offline and needs nothing but the Kotlin standard library.
 
 ```kotlin
@@ -62,7 +64,7 @@ amount?.rest    // "petrol pe lage"
 
 ## Install
 
-With [JitPack](https://jitpack.io), once version 0.1.0 is released:
+With [JitPack](https://jitpack.io):
 
 ```kotlin
 repositories { maven("https://jitpack.io") }

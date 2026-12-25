@@ -1,0 +1,44 @@
+name: Install check
+# Installs the released library in a new project, as a user would.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version: { description: Version to install, required: true, default: "0.1.0" }
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.event.release.tag_name || inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Create a project that uses the library
+        run: |
+          mkdir -p /tmp/app/src/main/kotlin && cp -r gradle gradlew /tmp/app && cd /tmp/app && chmod +x gradlew
+          echo 'rootProject.name = "app"' > settings.gradle.kts
+          cat > build.gradle.kts <<EOF
+          plugins { kotlin("jvm") version "2.0.21"; application }
+          repositories { mavenCentral(); maven("https://jitpack.io") }
+          dependencies { implementation("com.github.mustafa007-1:roman-urdu-parser:$VERSION") }
+          application { mainClass = "MainKt" }
+          EOF
+          cat > src/main/kotlin/Main.kt <<'EOF'
+          import romanurdu.*
+          import java.time.LocalDateTime
+          fun main() {
+              val r = DateTimeParser.parse("kal shaam sadhe 5 baje Ali se milna hai", LocalDateTime.of(2026, 12, 17, 10, 0))
+              check(r.date.toString() == "2026-12-18" && r.time.toString() == "17:30" && r.rest == "Ali se milna hai") { r }
+              check(AmountParser.parse("petrol dhai hazar rupay")?.value?.toInt() == 2500)
+              println("Installed and working: $r")
+          }
+          EOF
+      - name: Build and run it (the first JitPack build can take a few minutes)
+        run: |
+          cd /tmp/app
+          for i in 1 2 3 4 5 6; do ./gradlew run --no-daemon --refresh-dependencies && exit 0; sleep 45; done
+          exit 1
